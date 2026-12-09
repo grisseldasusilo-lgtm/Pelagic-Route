@@ -1,0 +1,6 @@
+{
+  "name": "Pelagic Route",
+  "description": "Maritime weather routing, voyage optimization, and hydrodynamic ship seakeeping simulation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
