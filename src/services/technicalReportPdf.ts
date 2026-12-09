@@ -212,6 +212,7 @@ export function generateTechnicalPdfReport(params: {
   addBulletList([
     'SFOC Load Curve & Fuel Rate: m_SFOC = 1 + 0.14 * (L - 0.78)^2 where L = P_total / P_MCR. Calm fuel baseline scales from editable typicalFuelMtDay: F_calm = F_typical * f_load^0.67 * (V_ord / V_design)^3 [MT/day]; Weather fuel rate: F_day = F_calm * (P_total / P_calm) * m_SFOC [MT/day].',
     'CO2 & IMO CII: CO2 = F_total * 3.114 [MT CO2] (IMO VLSFO emission factor); CII = (CO2 * 10^6) / (DWT * Distance_NM) [gCO2/(dwt*NM)]. Grades A-E compare CII / CII_req against thresholds (0.83, 0.94, 1.07, 1.19).',
+    'Pitch & Short-Wave Attenuation: Pitch response scales with wave slope, heading, length-tuning Gaussian pitchLengthFactor, and a short-wave cut-off factor k_short = clamp(0, 1, (lambda / L_PP - 0.3) / 0.5) so short calm waves (lambda <= 0.3 * L_PP) do not trigger false bow acceleration caps and attenuate smoothly up to 0.8 * L_PP.',
     'Seakeeping & Voyage Status Assumptions: Assumes deep-water regular swell harmonics, steady 3-hour integration steps, eta_D = 0.66 constant propulsive coefficient, and simulated preset baselines for vessel classes and weather scenarios.',
   ]);
 

@@ -471,11 +471,15 @@ export function simulateShipInWeather(
       (1.15 - 0.06 * Math.min(6, vessel.gmM))
   );
 
-  // Pitch amplitude peaks in head seas where wavelength ~ ship LPP
+  // Pitch amplitude peaks in head seas where wavelength ~ ship LPP, attenuated in short waves (< 0.3..0.8 LPP)
   const pitchLengthFactor = Math.exp(-Math.pow((waveLengthM - lpp * 0.95) / (lpp * 0.65), 2));
+  const shortWavePitchFactor = Math.min(1, Math.max(0, (waveLengthM / lpp - 0.3) / 0.5));
   const pitchAmplitudeDeg = Math.min(
     11.5,
-    baseWaveSlopeDeg * (0.25 + 0.75 * Math.max(0, cosWave) + 0.35 * Math.abs(cosWave)) * (0.45 + 0.85 * pitchLengthFactor)
+    baseWaveSlopeDeg *
+      (0.25 + 0.75 * Math.max(0, cosWave) + 0.35 * Math.abs(cosWave)) *
+      (0.45 + 0.85 * pitchLengthFactor) *
+      shortWavePitchFactor
   );
 
   // Bow vertical acceleration (in g)
@@ -989,6 +993,7 @@ export interface ScenarioConditionAnalysis {
   scenarioLabel: string;
   orderedSpeedKt: number;
   effectiveSogKt: number;
+  currentEffectKt: number;
   speedLossKt: number;
   speedLossPct: number;
   effectiveRpm: number;
@@ -1063,9 +1068,10 @@ export function evaluateScenarioConditionAnalysis(params: {
     weatherScenario: scenario,
   });
 
-  const netSpeedDeltaKt = Math.max(0, Number((orderedSpeedKt - physics.effectiveSogKt).toFixed(2)));
+  // Through-water involuntary speed loss (after MCR cap, before ocean current is added)
+  const speedLossKt = physics.speedLossTotalKt;
   const speedLossPct =
-    orderedSpeedKt > 0 ? Number(((netSpeedDeltaKt / orderedSpeedKt) * 100).toFixed(1)) : 0;
+    orderedSpeedKt > 0 ? Number(((speedLossKt / orderedSpeedKt) * 100).toFixed(1)) : 0;
 
   let voyageStatusTone: 'Nominal' | 'Caution' | 'Critical' = physics.overallSafetyState;
   if (speedLossPct >= 22 || scenario.waveHeightM >= 7.0) {
@@ -1087,7 +1093,8 @@ export function evaluateScenarioConditionAnalysis(params: {
     scenarioLabel: scenario.label,
     orderedSpeedKt,
     effectiveSogKt: physics.effectiveSogKt,
-    speedLossKt: netSpeedDeltaKt,
+    currentEffectKt: physics.currentAssistKt,
+    speedLossKt,
     speedLossPct,
     effectiveRpm: physics.effectiveRpm,
     typicalRpm: vessel.typicalRpm,

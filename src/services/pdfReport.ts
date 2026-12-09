@@ -193,8 +193,9 @@ export function generateVoyagePdfReport(params: {
     margin + 4,
     y + 17.6
   );
+  const currentEffectStr = `${scenarioAnalysis.currentEffectKt >= 0 ? '+' : ''}${scenarioAnalysis.currentEffectKt.toFixed(1)} kt`;
   doc.text(
-    `Scenario Output: Speed Loss -${scenarioAnalysis.speedLossKt} kt (-${scenarioAnalysis.speedLossPct}%)  |  Eff. SOG ${scenarioAnalysis.effectiveSogKt} kt @ ${scenarioAnalysis.effectiveRpm} RPM  |  Fuel ${scenarioAnalysis.fuelRateMtDay.toFixed(1)} MT/d  |  ${scenarioAnalysis.voyageStatus}`,
+    `Through-Water Loss: -${scenarioAnalysis.speedLossKt} kt (-${scenarioAnalysis.speedLossPct}%)  |  Current effect: ${currentEffectStr}  |  SOG ${scenarioAnalysis.effectiveSogKt} kt @ ${scenarioAnalysis.effectiveRpm} RPM  |  ${scenarioAnalysis.voyageStatus}`,
     margin + 4,
     y + 23.2
   );
@@ -220,14 +221,14 @@ export function generateVoyagePdfReport(params: {
       sub: `+${scenarioAnalysis.fuelPenaltyPct.toFixed(1)}% vs calm baseline`,
     },
     {
-      label: 'Scenario Speed Loss',
+      label: 'Speed Loss (Water)',
       value: `-${scenarioAnalysis.speedLossKt} kt`,
-      sub: `${scenarioAnalysis.effectiveSogKt} kt @ ${scenarioAnalysis.effectiveRpm} RPM`,
+      sub: `Current effect: ${currentEffectStr}`,
     },
     {
       label: 'Voyage Status',
       value: scenarioAnalysis.voyageStatusTone.toUpperCase(),
-      sub: `Max Hs ${optimized.maxWaveEncounteredM.toFixed(1)} m`,
+      sub: `SOG ${scenarioAnalysis.effectiveSogKt} kt | Hs ${optimized.maxWaveEncounteredM.toFixed(1)}m`,
     },
   ];
 
@@ -475,11 +476,11 @@ export function generateComparisonPdfReport(params: {
   doc.text('1. Ship Type × Weather Scenario Matrix (Simulated Data)', margin, y);
   y += 5;
 
-  const colWidths = [29, 31, 19, 22, 16, 24, 18, 23];
+  const colWidths = [27, 29, 25, 21, 14, 24, 18, 24];
   const colHeaders = [
     'Ship Type',
     'Scenario (W/Hs)',
-    'Eff. SOG',
+    'Eff. SOG / Curr',
     'Spd Loss',
     'RPM',
     'Fuel (MT/d)',
@@ -492,7 +493,7 @@ export function generateComparisonPdfReport(params: {
     doc.rect(margin, topY, contentW, 7.5, 'F');
     doc.setTextColor(248, 250, 252);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7.1);
+    doc.setFontSize(6.9);
     let x = margin + 2;
     colHeaders.forEach((h, i) => {
       doc.text(h, x, topY + 5);
@@ -514,7 +515,7 @@ export function generateComparisonPdfReport(params: {
     doc.setDrawColor(226, 232, 240);
     doc.rect(margin, y, contentW, 8, 'FD');
 
-    doc.setFontSize(7.0);
+    doc.setFontSize(6.8);
     const statusShort =
       a.voyageStatusTone === 'Critical'
         ? 'CRITICAL Hold'
@@ -522,10 +523,11 @@ export function generateComparisonPdfReport(params: {
           ? 'CAUTION Delay'
           : 'NOMINAL On-Time';
 
+    const currStr = `${a.currentEffectKt >= 0 ? '+' : ''}${a.currentEffectKt.toFixed(1)}kt`;
     const cells = [
       a.shipTypeLabel,
       `${sc.label} (${sc.windSpeedKt}kt/${sc.waveHeightM}m)`,
-      `${a.effectiveSogKt.toFixed(1)} kt`,
+      `${a.effectiveSogKt.toFixed(1)}kt (${currStr})`,
       `-${a.speedLossKt.toFixed(1)} (${a.speedLossPct}%)`,
       `${a.effectiveRpm}`,
       `${a.fuelRateMtDay.toFixed(1)} (+${a.fuelPenaltyPct.toFixed(0)}%)`,
@@ -615,8 +617,8 @@ export function generateComparisonPdfReport(params: {
 
   const uniqueShips = Array.from(new Set(rows.map((r) => slugifyToken(r.analysis.shipTypeLabel))));
   const uniqueScenarios = Array.from(new Set(rows.map((r) => slugifyToken(r.scenario.label))));
-  const shipPart = uniqueShips.slice(0, 3).join('-');
-  const scenPart = uniqueScenarios.slice(0, 4).join('-');
+  const shipPart = uniqueShips.join('-');
+  const scenPart = uniqueScenarios.join('-');
   const fileName = `Pelagic-Route_Comparison_${shipPart}_${scenPart}_${corridor.originCode}-${corridor.destCode}_${stamp}.pdf`;
 
   return { blob, bytes, fileName };

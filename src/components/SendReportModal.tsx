@@ -122,7 +122,7 @@ export const SendReportModal: React.FC<SendReportModalProps> = ({
         new Set(comparisonRows.map((r) => slugifyToken(r.scenario.label)))
       );
       setFileName(
-        `Pelagic-Route_Comparison_${uniqueShips.slice(0, 3).join('-')}_${uniqueScens.slice(0, 4).join('-')}_${corridor.originCode}-${corridor.destCode}_${defaultStamp}.pdf`
+        `Pelagic-Route_Comparison_${uniqueShips.join('-')}_${uniqueScens.join('-')}_${corridor.originCode}-${corridor.destCode}_${defaultStamp}.pdf`
       );
       setEmailSubject(
         `Multi-Ship & Weather Scenario Comparison Report (${comparisonRows.length} Combinations · ${corridor.originCode}-${corridor.destCode})`
@@ -137,8 +137,9 @@ export const SendReportModal: React.FC<SendReportModalProps> = ({
       setEmailSubject(
         `Voyage Performance Report: ${shipTypeLabel} · ${scenario.label} (${corridor.originCode}-${corridor.destCode})`
       );
+      const currentSign = scenarioAnalysis.currentEffectKt >= 0 ? '+' : '';
       setEmailNotes(
-        `Attached is the Weather Performance PDF report for ${shipTypeLabel} (${vessel.name}) under the ${scenario.label} weather scenario (${corridor.originName} -> ${corridor.destName}).\n\nSummary (Simulated Data Presets):\n- Ship Defaults: ${vessel.designSpeedKt} kt · ${vessel.typicalRpm} RPM · Calm Fuel ${vessel.typicalFuelMtDay.toFixed(1)} MT/day\n- Scenario Conditions: Wind ${scenario.windSpeedKt} kt · Wave Hs ${scenario.waveHeightM} m · Current ${scenario.currentKt} kt\n- Speed Loss: -${scenarioAnalysis.speedLossKt} kt (-${scenarioAnalysis.speedLossPct}%) -> Effective SOG ${scenarioAnalysis.effectiveSogKt} kt @ ${scenarioAnalysis.effectiveRpm} RPM\n- Fuel Consumption: ${scenarioAnalysis.fuelRateMtDay.toFixed(1)} MT/day (Voyage Total ${comparison.optimized.totalFuelMt} MT)\n- Voyage Status: ${scenarioAnalysis.voyageStatus}`
+        `Attached is the Weather Performance PDF report for ${shipTypeLabel} (${vessel.name}) under the ${scenario.label} weather scenario (${corridor.originName} -> ${corridor.destName}).\n\nSummary (Simulated Data Presets):\n- Ship Defaults: ${vessel.designSpeedKt} kt · ${vessel.typicalRpm} RPM · Calm Fuel ${vessel.typicalFuelMtDay.toFixed(1)} MT/day\n- Scenario Conditions: Wind ${scenario.windSpeedKt} kt · Wave Hs ${scenario.waveHeightM} m · Current ${scenario.currentKt} kt\n- Through-Water Speed Loss: -${scenarioAnalysis.speedLossKt} kt (-${scenarioAnalysis.speedLossPct}%) | Current effect: ${currentSign}${scenarioAnalysis.currentEffectKt.toFixed(1)} kt -> Effective SOG ${scenarioAnalysis.effectiveSogKt} kt @ ${scenarioAnalysis.effectiveRpm} RPM\n- Fuel Consumption: ${scenarioAnalysis.fuelRateMtDay.toFixed(1)} MT/day (Voyage Total ${comparison.optimized.totalFuelMt} MT)\n- Voyage Status: ${scenarioAnalysis.voyageStatus}`
       );
     }
 

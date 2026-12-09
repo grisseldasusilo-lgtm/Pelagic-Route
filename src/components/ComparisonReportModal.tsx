@@ -344,8 +344,12 @@ export const ComparisonReportModal: React.FC<ComparisonReportModalProps> = ({
                             ({r.scenario.windSpeedKt}kt/{r.scenario.waveHeightM}m)
                           </span>
                         </td>
-                        <td className="py-2 px-3 text-right text-cyan-300">
-                          {r.analysis.effectiveSogKt.toFixed(1)} kt
+                        <td className="py-2 px-3 text-right">
+                          <div className="text-cyan-300">{r.analysis.effectiveSogKt.toFixed(1)} kt</div>
+                          <div className="text-[10px] text-slate-400">
+                            Current effect: {r.analysis.currentEffectKt >= 0 ? '+' : ''}
+                            {r.analysis.currentEffectKt.toFixed(1)} kt
+                          </div>
                         </td>
                         <td className="py-2 px-3 text-right text-amber-300">
                           -{r.analysis.speedLossKt.toFixed(1)} kt ({r.analysis.speedLossPct}%)

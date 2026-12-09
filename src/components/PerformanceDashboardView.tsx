@@ -493,12 +493,17 @@ export const PerformanceDashboardView: React.FC<PerformanceDashboardViewProps> =
         </div>
 
         <div>
-          <div className="text-[11px] text-slate-400">Scenario Speed Loss</div>
+          <div className="text-[11px] text-slate-400">Scenario Speed Loss (Through Water)</div>
           <div className="text-lg font-mono font-semibold text-amber-300 tabular-nums mt-0.5">
             -{scenarioAnalysis.speedLossKt.toFixed(2)} kt{' '}
             <span className="text-xs font-normal text-slate-400">
               (-{scenarioAnalysis.speedLossPct.toFixed(1)}%)
             </span>
+          </div>
+          <div className="text-[11px] font-mono text-slate-400 tabular-nums">
+            Current effect:{' '}
+            {scenarioAnalysis.currentEffectKt >= 0 ? '+' : ''}
+            {scenarioAnalysis.currentEffectKt.toFixed(1)} kt
           </div>
         </div>
 
